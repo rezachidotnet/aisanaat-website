@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>مقایسهٔ PRC سازه‌یار</title>
+<style>
+@font-face{font-family:V;src:url(fonts/vazir-ar.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:V;src:url(fonts/vazir-lat.woff2) format("woff2");font-weight:100 900;unicode-range:U+0000-00FF;font-display:swap}
+*{box-sizing:border-box}
+.chat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.chat .log{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow-y:auto}
+.msg{padding:10px 14px;border-radius:12px;max-width:88%;white-space:pre-wrap;line-height:1.8}
+.msg.user{align-self:flex-start;background:var(--steel);color:var(--surface)}
+.msg.assistant{align-self:flex-end;background:var(--bg);border:1px solid var(--line)}
+.msg.wait{color:var(--muted)}
+.chat label{font-size:.85rem;color:var(--muted)}
+.chat input,.chat textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.chat textarea{min-height:84px;resize:vertical}
+.chat .row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.chat .row>div{flex:1 1 240px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.chat button{font:inherit;font-weight:700;background:var(--steel);color:var(--surface);border:0;border-radius:8px;padding:10px 22px;cursor:pointer}
+.chat button:disabled{opacity:.5;cursor:wait}
+.chat :focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+.chat .hp{position:absolute;inset-inline-start:0;padding:0;border:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0}
+/* Layout: one narrow RTL reading column; a weight table up top, then three verdict groups (fixed / Sazeyar right / open), each item a numbered finding. */
+:root{
+  --bg:#f6f7f8; --surface:#ffffff; --fg:#1c2227; --muted:#5b6670; --line:#dde2e6;
+  --steel:#2f5d7c; --ok:#2e7d4f; --ok-bg:#e6f3ec; --warn:#a56a00; --warn-bg:#fbf1dc; --open:#7a4bb0; --open-bg:#f1eafa;
+  --f-body:V,Tahoma,"Segoe UI",sans-serif; --f-mono:V,ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14181b; --surface:#1c2226; --fg:#e4e8eb; --muted:#9aa6b0; --line:#2e363c;
+  --steel:#7fb1d3; --ok:#6fcf97; --ok-bg:#1b3326; --warn:#e9b44c; --warn-bg:#3a2e14; --open:#c3a2ec; --open-bg:#2c2238; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14181b; --surface:#1c2226; --fg:#e4e8eb; --muted:#9aa6b0; --line:#2e363c;
+  --steel:#7fb1d3; --ok:#6fcf97; --ok-bg:#1b3326; --warn:#e9b44c; --warn-bg:#3a2e14; --open:#c3a2ec; --open-bg:#2c2238; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.85;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+main{max-width:760px;margin-inline:auto;display:flex;flex-direction:column;gap:40px}
+h1{font-size:1.75rem;font-weight:800;line-height:1.4;margin:0;text-wrap:balance}
+h2{font-size:1.2rem;font-weight:700;margin:0 0 4px;display:flex;align-items:center;gap:10px;text-wrap:balance}
+p{margin:0}
+.lead{color:var(--muted)}
+.ltr,code{direction:ltr;unicode-bidi:isolate;font-family:var(--f-mono);font-size:.86em;white-space:nowrap}
+code{background:var(--line);padding:1px 5px;border-radius:4px}
+.meta a{color:var(--steel)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.9rem;margin-top:10px}
+.tag{font-size:.75rem;font-weight:700;padding:2px 10px;border-radius:999px;letter-spacing:.02em}
+.t-ok{background:var(--ok-bg);color:var(--ok)} .t-warn{background:var(--warn-bg);color:var(--warn)} .t-open{background:var(--open-bg);color:var(--open)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem;font-variant-numeric:tabular-nums}
+th,td{padding:10px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:.82rem}
+tr:last-child td{border-bottom:0}
+td.num{direction:ltr;text-align:left;font-family:var(--f-mono)}
+.r-hi{color:var(--warn);font-weight:700}
+.note{font-size:.85rem;color:var(--muted);margin-top:8px}
+ol.items{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:n}
+ol.items>li{counter-increment:n;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding-block:14px;padding-inline:44px 16px;display:flex;flex-direction:column;gap:6px}
+ol.items>li::before{content:counter(n);position:absolute;inset-inline-start:18px;top:15px;font-weight:800;color:var(--muted);font-size:.95rem}
+.g-ok>li{border-inline-start:3px solid var(--ok)} .g-warn>li{border-inline-start:3px solid var(--warn)} .g-open>li{border-inline-start:3px solid var(--open)}
+.it-h{font-weight:700}
+.it-b{color:var(--fg)}
+.q{color:var(--steel);font-weight:500}
+.q::before{content:"سؤال از مهندسان: ";font-weight:700}
+.proj{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);direction:ltr;unicode-bidi:isolate}
+ul.sub{margin:6px 0 0;padding-inline-start:18px;display:flex;flex-direction:column;gap:4px}
+.ask{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.ask ul{margin:8px 0 0;padding-inline-start:18px}
+</style>
+</head>
+<body>
+<main dir="rtl" lang="fa">
+<header>
+  <h1>مقایسهٔ برگهٔ «برآورد قیمت فنی» سازه‌یار با فضاسازه</h1>
+  <p class="lead" style="margin-top:8px">چهار پروژهٔ پوشهٔ <span class="ltr">PRC-Verification</span>: نقشهٔ DXF خودِ مهندسان به سازه‌یار داده شد، و برگهٔ PRC سازه‌یار با برگهٔ مهندسان مقایسه شد. برای 40507291 فایل <span class="ltr">.s2k</span> خودِ مهندسان هم بود و عضو‌به‌عضو (۲۵۷۶ از ۲۵۷۶ عضو) مقایسه شد.</p>
+  <div class="meta"><span>۱۴۰۵/۰۹/۰۹</span><span>برگه‌های برآورد سازه‌یار (اکسل): <a href="40508051-PRC-sazeyar.xlsx" class="ltr">40508051</a>، <a href="40508162-PRC-sazeyar.xlsx" class="ltr">40508162</a>، <a href="40508053-PRC-sazeyar.xlsx" class="ltr">40508053</a>، <a href="40507291-PRC-sazeyar.xlsx" class="ltr">40507291</a></span></div>
+</header>
+
+<section>
+  <h2>وزن لوله‌های سقف</h2>
+  <div class="tbl"><table>
+    <tr><th>پروژه</th><th>شهر / فرم</th><th>مهندسان</th><th>سازه‌یار</th><th>نسبت</th></tr>
+    <tr><td class="ltr">40508051</td><td>اصفهان، آزاد، روی نشیمن</td><td class="num">≈ 9.7 t</td><td class="num">9.8 t</td><td class="num">1.01</td></tr>
+    <tr><td class="ltr">40508162</td><td>تهران، یک‌شیبه، ۴ ستون طره</td><td class="num">≈ 11.2 t</td><td class="num">10.9 t</td><td class="num">0.97</td></tr>
+    <tr><td class="ltr">40508053</td><td>آستارا، چلیک، روی ستون بتنی</td><td class="num">≈ 53.9 t</td><td class="num">60.2 t</td><td class="num r-hi">1.12</td></tr>
+    <tr><td class="ltr">40507291</td><td>ارومیه، چلیک ۷۰×۴۰، مهاربندی</td><td class="num">77.2 t</td><td class="num">85.7 t</td><td class="num r-hi">1.11</td></tr>
+  </table></div>
+  <p class="note">«≈» یعنی تعداد اعضای برگهٔ مهندسان × میانگین طول همان سایز در سازه‌یار. 40507291 دقیق است و از <span class="ltr">.s2k</span> مهندسان خوانده شده.</p>
+</section>
+
+<section>
+  <h2><span class="tag t-ok">اصلاح شد</span> اشتباه‌های سازه‌یار</h2>
+  <ol class="items g-ok">
+    <li><span class="it-h">بادبندها شش برابر شمرده می‌شدند <span class="proj">40507291</span></span>
+      <span class="it-b">هر دهانهٔ مهاربندی در نقشه ۶ خط دارد (۳ طبقه × ۲ قطری). سازه‌یار هر خط را یک دهانهٔ جدا می‌گرفت: ۷۲ دهانه به‌جای ۱۲، یعنی ۴۳۲ عضو بادبند (۱۲٫۱ تن) به‌جای ۷۲، و استرات‌ها دو برابر. حالا هر دهانه یک‌بار حساب می‌شود (در وب‌اپ هم). وزن کل از ۱۵۰٫۲ تن به ۱۴۰٫۳ تن رسید. بادبندها حالا نزدیک مهندسان‌اند (<span class="ltr">141-5 / 168-6</span> در برابر <span class="ltr">139-4 / 168-5</span>).</span></li>
+    <li><span class="it-h">خانهٔ «بار برف منطقه»</span>
+      <span class="it-b">برف طرح (<span class="ltr">Pr = Is·Ps</span>) نوشته می‌شد، ولی برگه برف منطقه (<span class="ltr">Ps</span>) را می‌خواهد. آستارا ۱۶۰ می‌شد، حالا ۲۰۰، مثل مهندسان.</span></li>
+    <li><span class="it-h">خانهٔ «مساحت سازه»</span>
+      <span class="it-b">تصویر افقی پانل به‌اضافهٔ <span class="ltr">cover around</span> نوشته می‌شد. مهندسان مساحت واقعی (شیب‌دار) لایهٔ پانل را می‌نویسند. حالا دقیقاً یکی است: <span class="ltr">40508051</span> ۸۲۷٫۶ ↔ ۸۲۷٫۵، <span class="ltr">40508162</span> ۹۲۳٫۵ ↔ ۹۲۳٫۵.</span></li>
+    <li><span class="it-h">سقف بدون ستون فولادی <span class="proj">40508051 · 40508053</span></span>
+      <span class="it-b">برای وزن ستون «۰» و برای ارتفاع ستون «۸» نوشته می‌شد. حالا خالی می‌ماند، مثل برگهٔ مهندسان. نقشهٔ 40508051 لایهٔ ستون فولادی ندارد، فقط ۱۶ نشیمن؛ برای همین ستونی محاسبه نمی‌شود. برگهٔ مهندسان هم وزن ستون ندارد.</span></li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="tag t-warn">برای گفت‌وگو</span> جاهایی که فکر می‌کنم سازه‌یار درست است</h2>
+  <ol class="items g-warn">
+    <li><span class="it-h">باد آستارا <span class="proj">40508053</span></span>
+      <span class="it-b">مهندسان ۹۳ نوشته‌اند، سازه‌یار ۸۰. جدول شهرهای مبحث ۶ (۱۳۹۸): آستارا <span class="ltr">V = 130 km/h</span>، یعنی <span class="ltr">q = 0.80 kPa</span>؛ و ۹۳ یک پله بالاتر است.</span>
+      <span class="q">چرا ۹۳؟ ساحلی بودن، یا احتیاط؟</span></li>
+    <li><span class="it-h">ستون‌ها در برگه نیستند <span class="proj">40508162</span></span>
+      <span class="it-b">نقشه چهار ستون فولادی (۴ و ۵ متر) دارد، ولی برگهٔ مهندسان وزن ستون ندارد. سازه‌یار ۴ عدد <span class="ltr">S-350-26</span> می‌دهد (۴٫۹ تن، کف‌ستون ۸۶ تا ۹۳ میلی‌متر): سقف ۲۷×۲۷ روی چهار ستون طره.</span>
+      <span class="q">ستون‌ها را چه کسی می‌دهد؟ اگر فضاسازه، چرا در برگه نیست؟</span></li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="tag t-open">باز</span> اختلاف‌های فنی</h2>
+  <ol class="items g-open">
+    <li><span class="it-h">ستون‌های میانیِ دیوار شیروانی <span class="proj">40507291</span></span>
+      <span class="it-b">در فایل اکسل «برآورد قیمت فنی» مهندسان، خانهٔ «وزن ستون» ۱۶٫۳ تن است: فقط ۲۸ ستون <span class="ltr">S-220-10</span>. در دو دیوار شیروانی ۸ ستون بلند دیگر هم هست (۱۲٫۶ و ۱۳٫۴ متر) که مهندسان در SAP با اسم <span class="ltr">WALLPOST</span> و مقطع <span class="ltr">S-200-6</span> گذاشته‌اند (حدود ۳٫۷ تن). <b>سر این ستون‌ها در SAP آزادِ محوری است</b> (<span class="ltr">Release P</span>): بار قائم سقف به آن‌ها نمی‌رسد و فقط باد دیوار شیروانی را می‌گیرند. سازه‌یار این ۸ ستون را ستونِ باربرِ سقف حساب می‌کند و <span class="ltr">S-400-24</span> و <span class="ltr">S-350-12</span> می‌دهد (۱۵٫۴ تن). ستون‌های کناره را سازه‌یار سبک‌تر از مهندسان می‌دهد (۱۲٫۸ تن در برابر ۱۶٫۳ تن).</span>
+      <span class="q">آیا ستون‌های میانیِ دیوار شیروانی همیشه «ستون باد» با اتصال لغزشی در سرند؟ اگر بله، سازه‌یار هم همین را می‌گذارد. وزن این ۸ ستون در کدام ردیف برگهٔ برآورد قیمت می‌شود؟ در ردیف «وزن ستون» نیست.</span>
+      <span class="it-b"><b>پیشنهاد:</b> اگر جواب سؤال اول «بله» باشد، سازه‌یار هم ستون‌های میانیِ دیوار شیروانی را «ستون باد» حساب می‌کند: سرشان از نظر محوری آزاد می‌شود، فقط باد را می‌گیرند و وزنشان جدا از «وزن ستون» نوشته می‌شود. تغییرش کوچک است و منتظر جواب مهندسان است.</span></li>
+    <li><span class="it-h">۱۰۳ عضو سقف که سازه‌یار <span class="ltr">168-14</span> می‌گذارد <span class="proj">40507291</span></span>
+      <span class="it-b">با <span class="ltr">.s2k</span> مهندسان مقایسه شد:
+        <ul class="sub">
+          <li><b>تحلیل یکی است.</b> زیر 1.4D (تنها ترکیبی که در خروجی مدل مهندسان هست) جمع نیروی محوری مهندسان ۱۲۹٬۶۴۴ کیلونیوتن، سازه‌یار ۱۳۰٬۱۱۵ کیلونیوتن.</li>
+          <li><b>برف هم یکی است:</b> ۱۵۰ با ضریب 1.6. الگوهای برف نامتقارن <span class="ltr">SP/SN</span> در مدل مهندسان بار ندارند؛ این‌جا حاکم هم نیست.</li>
+          <li><b>مقطع‌های مهندسان از نظر مقاومت لوله درست‌اند</b> (<span class="ltr">168-8/10/12/14</span>، نسبت تخمینی 0.84 تا 0.97).</li>
+          <li>سازه‌یار این‌ها را <span class="ltr">168-14</span> می‌گیرد فقط به‌خاطر قانون K15 (لوله بزرگ می‌شود تا پیچ و اسلیو جواب دهد). کشش تا ۸۹۹ کیلونیوتن از بزرگ‌ترین پیچ فهرست (<span class="ltr">M42</span> ≈ ۶۶۱ کیلونیوتن) بیشتر است، و فشار تا ۱۱۵۳ کیلونیوتن از بزرگ‌ترین اسلیو (<span class="ltr">70-45</span> ≈ ۱۰۵۰ کیلونیوتن).</li>
+          <li>آزمایش‌ها: بدون بار دما ۱۳۹٫۹ تن، با پای ستون گیردار ۱۴۳٫۰ تن. هیچ‌کدام علت نیست.</li>
+        </ul></span>
+      <span class="q">در این اعضا چه پیچ و اسلیوی می‌گذارید؟ (M48؟ M56؟) با فهرست قطعات بزرگ‌تر، این ۱۰۳ عضو به مقطع مهندسان برمی‌گردند (حدود ۳٫۴ تن سبک‌تر).</span></li>
+    <li><span class="it-h">۱۲٪ سنگین‌تر <span class="proj">40508053</span></span>
+      <span class="it-b">بدون بار دما ۶۵٫۵ تن، بدون برف نامتقارن ۶۶٫۱ تن (کل ۶۹٫۱ تن)؛ هیچ‌کدام به‌تنهایی علت نیست. زاویهٔ لبه تا تاج 10.2° است، درست بالای مرز ۱۰ درجهٔ مبحث ۶ برای برف نامتقارن. در بازهٔ بنچمارک‌های قبلی (0.87 تا 1.14) است.</span>
+      <span class="q">فایل <span class="ltr">.s2k</span> این پروژه را بفرستید تا مثل 40507291 عضو‌به‌عضو مقایسه شود.</span></li>
+    <li><span class="it-h">اندازهٔ گوی</span>
+      <span class="it-b">سازه‌یار گوی بزرگ‌تر می‌گیرد (<span class="ltr">40507291</span>: گوی ۱۶۰، ۳۷۰ عدد در برابر ۴۴). قانون اندازهٔ گوی هنوز باز است: سازه‌یار «کوچک‌ترین گوی بدون برخورد»، نرم‌افزار قدیم بر اساس نیرو.</span></li>
+    <li><span class="it-h">فرم «آزاد» <span class="proj">40508051</span></span>
+      <span class="it-b">سازه‌یار فقط سقف تخت، یک‌شیبه و قوسی را بارگذاری می‌کند؛ این سقف مثل سقف تخت بار گرفت. با این حال وزن لوله‌ها برابر است (1.01).</span></li>
+    <li><span class="it-h">سرخانه‌هایی که قاعدهٔ ثابت ندارند</span>
+      <span class="it-b">مساحت 40508053 (۴۱۹۶) و 40507291 (۲۹۱۹) با هیچ لایه‌ای از نقشه جور نمی‌شود. «دهانه» یک‌جا از لایهٔ بالا (۳۰٫۳۷) و جای دیگر از لایهٔ پایین (۲۲٫۴۱) گرفته شده. «ارتفاع ستون» ۵ برای ستون‌های ۴ و ۵ متری، ۸ برای ستون‌های ۸٫۵ تا ۱۳٫۴ متری، و ۳ برای سقف بدون ستون.</span>
+      <span class="q">این سه خانه را با چه قاعده‌ای پر می‌کنید؟</span></li>
+  </ol>
+</section>
+
+<section class="ask">
+  <h2>آنچه از مهندسان لازم است</h2>
+  <ul>
+    <li>فایل <span class="ltr">.s2k</span> پروژه‌های <span class="ltr">40508053</span> و <span class="ltr">40508162</span> (در SAP2000: <span class="ltr">File → Export → SAP2000 .s2k</span>).</li>
+    <li>فهرست پیچ و اسلیوهای بزرگ‌تر از <span class="ltr">M42</span> و <span class="ltr">70-45</span>، اگر دارید.</li>
+    <li>جواب سؤال‌های بالا: ستون‌های دیوار شیروانی، باد آستارا، ستون‌های 40508162، قاعدهٔ سرخانه‌ها.</li>
+  </ul>
+</section>
+
+<section id="chat">
+  <h2>سؤال دارید؟ همین‌جا بپرسید</h2>
+  <p class="lead" style="margin-bottom:12px">اگر بخشی از گزارش روشن نیست، یا با عددی موافق نیستید، این‌جا بنویسید. پاسخ فوری از روی همین گزارش و قواعد سازه‌یار داده می‌شود. همهٔ گفت‌وگوها ذخیره می‌شوند؛ هر اصلاح یا اطلاع تازه‌ای که بدهید، بررسی و در سازه‌یار و گزارش اعمال می‌شود.</p>
+  <div class="chat">
+    <div class="log" id="log" aria-live="polite"></div>
+    <form id="chat-form" class="row">
+      <input class="hp" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div style="flex:0 1 200px"><label for="who">نام شما</label><input id="who" required maxlength="120" placeholder="مثلاً: مهندس ..."></div>
+      <div><label for="q">سؤال یا توضیح</label><textarea id="q" required maxlength="4000" placeholder="مثلاً: چرا سازه‌یار در 40507291 لوله‌ها را 168-14 گرفته؟"></textarea></div>
+      <button id="send" type="submit">بفرست</button>
+    </form>
+  </div>
+</section>
+</main>
+<script>
+(() => {
+  const REPORT = "sazeyar-prc-1405-09";
+  const log = document.getElementById("log"), form = document.getElementById("chat-form");
+  const who = document.getElementById("who"), q = document.getElementById("q"), send = document.getElementById("send");
+  let session = sessionStorage.getItem("chat-session");
+  if (!session) { session = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/[^a-z0-9-]/gi, ""); sessionStorage.setItem("chat-session", session); }
+  try { who.value = localStorage.getItem("chat-name") || ""; } catch {}
+  const messages = [];
+  const add = (role, text, cls = "") => { const d = document.createElement("div"); d.className = `msg ${role} ${cls}`; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = q.value.trim(); if (!text) return;
+    try { localStorage.setItem("chat-name", who.value.trim()); } catch {}
+    messages.push({ role: "user", content: text }); add("user", text); q.value = "";
+    const wait = add("assistant", "در حال نوشتن پاسخ…", "wait"); send.disabled = true;
+    try {
+      const r = await fetch("/api/sazeyar-chat", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ report: REPORT, session, name: who.value.trim(), messages, website: document.getElementById("website").value }) });
+      const j = await r.json();
+      if (!r.ok || !j.answer) throw new Error(j.error || r.status);
+      messages.push({ role: "assistant", content: j.answer }); wait.textContent = j.answer; wait.classList.remove("wait");
+    } catch (err) {
+      messages.pop(); wait.textContent = "پاسخ نیامد (اینترنت یا سرور). متن شما در کادر برگشت؛ دوباره «بفرست» را بزنید."; q.value = text;
+    } finally { send.disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>

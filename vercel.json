@@ -1,5 +1,12 @@
 {
   "rewrites": [
-    { "source": "/api/sazeyar-answer", "destination": "https://sazeyar-answers.vercel.app/api/answer" }
+    {
+      "source": "/api/sazeyar-answer",
+      "destination": "https://sazeyar-answers.vercel.app/api/answer"
+    },
+    {
+      "source": "/api/sazeyar-chat",
+      "destination": "https://sazeyar-answers.vercel.app/api/chat"
+    }
   ]
 }
