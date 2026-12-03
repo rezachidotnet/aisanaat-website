@@ -199,6 +199,7 @@ ul.sub{margin:6px 0 0;padding-inline-start:18px;display:flex;flex-direction:colu
       const r = await fetch("/api/sazeyar-chat", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ report: REPORT, session, name: who.value.trim(), messages, website: document.getElementById("website").value }) });
       const j = await r.json();
+      if (j.saved && !j.answer) { messages.pop(); wait.textContent = "پاسخ خودکار الان در دسترس نیست، ولی پیام شما ذخیره شد و بررسی می‌شود."; wait.classList.remove("wait"); return; }
       if (!r.ok || !j.answer) throw new Error(j.error || r.status);
       messages.push({ role: "assistant", content: j.answer }); wait.textContent = j.answer; wait.classList.remove("wait");
     } catch (err) {

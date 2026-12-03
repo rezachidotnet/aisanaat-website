@@ -52,6 +52,16 @@ figcaption{color:var(--mute);font-size:9pt;margin-top:4px}
 .figs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media screen and (max-width:640px){.figs{grid-template-columns:1fr}}
 svg.sk{width:100%;max-width:520px;height:auto}
+.chat{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.chat .log{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto}
+.msg{padding:8px 12px;border-radius:10px;max-width:88%;white-space:pre-wrap;line-height:1.8}
+.msg.user{align-self:flex-start;background:var(--acc);color:#fff}
+.msg.assistant{align-self:flex-end;background:#fff;border:1px solid var(--line)}
+.msg.wait{color:var(--mute)}
+.chat .row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.chat .row>div{flex:1 1 240px;display:flex;flex-direction:column;min-width:0}
+.chat label{font-size:9.5pt;color:var(--mute)}
+@media print{#chat{display:none}}
 </style>
 
 </head>
@@ -117,6 +127,19 @@ svg.sk{width:100%;max-width:520px;height:auto}
 <p id="status" role="status"></p>
 </div>
 </form>
+<section id="chat">
+<h2>سؤال دارید؟ همین‌جا بپرسید</h2>
+<p>اگر بخشی از این گزارش روشن نیست یا با عددی موافق نیستید، این‌جا بنویسید. پاسخ فوری از روی همین گزارش، قواعد سازه‌یار (با تغییرات این هفته) و نشریه‌ی ۲۶۴ (اتصالات فولادی) داده می‌شود. همه‌ی گفت‌وگوها ذخیره می‌شوند و هر اصلاح یا اطلاع تازه، بررسی و در سازه‌یار اعمال می‌شود.</p>
+<div class="chat">
+<div class="log" id="log" aria-live="polite"></div>
+<form id="chat-form" class="row">
+<input class="hp" id="website2" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div style="flex:0 1 200px"><label for="who">نام شما</label><input id="who" required maxlength="120" placeholder="مثلاً: مهندس ..."></div>
+<div><label for="cq">سؤال یا توضیح</label><textarea id="cq" required maxlength="4000" rows="3" placeholder="مثلاً: سازه‌یار ضخامت کف‌ستون را چطور حساب می‌کند؟"></textarea></div>
+<button id="send" type="submit">بفرست</button>
+</form>
+</div>
+</section>
 </main>
 <script>
 (function(){
@@ -139,6 +162,35 @@ svg.sk{width:100%;max-width:520px;height:auto}
       try{localStorage.removeItem(KEY);}catch(e){}})
     .catch(function(){st.textContent='ارسال نشد. اتصال اینترنت را بررسی کنید و دوباره بزنید (متن‌ها پاک نشده‌اند).';})
     .then(function(){b.disabled=false;});
+  });
+})();
+</script>
+<script>
+(() => {
+  const REPORT = "sazeyar-tolid-mohtava";
+  const log = document.getElementById("log"), form = document.getElementById("chat-form");
+  const who = document.getElementById("who"), q = document.getElementById("cq"), send = document.getElementById("send");
+  let session = sessionStorage.getItem("chat-session");
+  if (!session) { session = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/[^a-z0-9-]/gi, ""); sessionStorage.setItem("chat-session", session); }
+  try { who.value = localStorage.getItem("chat-name") || ""; } catch {}
+  const messages = [];
+  const add = (role, text, cls = "") => { const d = document.createElement("div"); d.className = `msg ${role} ${cls}`; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = q.value.trim(); if (!text) return;
+    try { localStorage.setItem("chat-name", who.value.trim()); } catch {}
+    messages.push({ role: "user", content: text }); add("user", text); q.value = "";
+    const wait = add("assistant", "در حال نوشتن پاسخ…", "wait"); send.disabled = true;
+    try {
+      const r = await fetch("/api/sazeyar-chat", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ report: REPORT, session, name: who.value.trim(), messages, website: document.getElementById("website2").value }) });
+      const j = await r.json();
+      if (j.saved && !j.answer) { messages.pop(); wait.textContent = "پاسخ خودکار الان در دسترس نیست، ولی پیام شما ذخیره شد و بررسی می‌شود."; wait.classList.remove("wait"); return; }
+      if (!r.ok || !j.answer) throw new Error(j.error || r.status);
+      messages.push({ role: "assistant", content: j.answer }); wait.textContent = j.answer; wait.classList.remove("wait");
+    } catch (err) {
+      messages.pop(); wait.textContent = "پاسخ نیامد (اینترنت یا سرور). متن شما در کادر برگشت؛ دوباره «بفرست» را بزنید."; q.value = text;
+    } finally { send.disabled = false; }
   });
 })();
 </script>
